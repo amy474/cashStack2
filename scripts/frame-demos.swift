@@ -33,8 +33,10 @@ let catalogue: [String: Clip] = [
     "test2Organise":       Clip(test: "test2Organise",       name: "2-organise",         length: 5),
     "test3Split":          Clip(test: "test3Split",          name: "3-split",            lead: 0.4, length: 3),
     "test4MoneyJars":      Clip(test: "test4MoneyJars",      name: "4-money-jars",       length: 10),
-    "test5TipJar":         Clip(test: "test5TipJar",         name: "5-tip-jar",          lead: 0.4, length: 5.5,
-                                speed: 1.25, ramps: [(0.8, 1.9, 3)]),
+    // Opens on the bill already rung up, and runs through the beat while the
+    // change settles and the test finds a coin in it.
+    "test5TipJar":         Clip(test: "test5TipJar",         name: "5-tip-jar",          lead: 1.7, length: 5.4,
+                                speed: 1.3, ramps: [(4.0, 6.2, 4)]),
     "test6SwitchAccounts": Clip(test: "test6SwitchAccounts", name: "6-switch-accounts",  length: 5),
 ]
 

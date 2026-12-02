@@ -72,13 +72,21 @@ final class FeatureDemoRecordings: XCTestCase {
 
     func test2Organise() {
         launch()
+        // Off camera, break the pile up into a mess of smaller money: the
+        // $100, both $50s it becomes, then a $20, a $10 and a $5.
+        for label in ["$100 note", "$50 note", "$50 note", "$20 note", "$10 note", "$5 note"] {
+            clearPoint(for: [label])?.doubleTap()
+            Thread.sleep(forTimeInterval: 1.0)
+        }
+        Thread.sleep(forTimeInterval: 1.5)   // let the mess settle
+        let tidy = app.buttons["Tidy the pile into the fewest pieces"]
         mark("start")
-        Thread.sleep(forTimeInterval: 1.2)
-        app.buttons["Sorted"].tap()
-        Thread.sleep(forTimeInterval: 2.6)
-        app.buttons["Loose"].tap()
-        Thread.sleep(forTimeInterval: 1.4)
+        Thread.sleep(forTimeInterval: 1.0)
+        tidy.tap()
+        Thread.sleep(forTimeInterval: 3.2)
         mark("end")
+        // Back to the fewest pieces: worth keeping this take.
+        if app.staticTexts["walletSubline"].label.hasPrefix("8 pieces") { mark("ok") }
     }
 
     // MARK: 3. Split
@@ -122,21 +130,25 @@ final class FeatureDemoRecordings: XCTestCase {
 
     func test5TipJar() {
         launch(["-till", "Pocket Coffee"])
-        let pile = pieces()
-        let coin = clearPoint(for: ["$2 coin"], in: pile) ?? clearPoint(for: coins, in: pile)!
-        let note = clearPoint(for: ["$20 note"], in: pile) ?? clearPoint(for: notes, in: pile)!
+        let note = clearPoint(for: ["$20 note"]) ?? clearPoint(for: notes)!
         mark("start")
         Thread.sleep(forTimeInterval: 0.5)
         app.buttons["Pay at till"].tap()
-        // Aim at where the tip jar sits beside the amount rather than asking
-        // for it: looking it up costs a second or two on camera.
-        Thread.sleep(forTimeInterval: 0.6)
-        drop(coin, on: app.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.137)))
         Thread.sleep(forTimeInterval: 0.4)
-        note.press(forDuration: 0.3, thenDragTo: top(), withVelocity: thumb, thenHoldForDuration: 0.3)
+        note.press(forDuration: 0.3, thenDragTo: top(), withVelocity: thumb, thenHoldForDuration: 0.25)
+        // The receipt holds a tip jar out while the change falls back in.
         _ = app.staticTexts["receiptHeadline"].waitForExistence(timeout: 6)
-        Thread.sleep(forTimeInterval: 1.2)
+        let tipJar = app.buttons["tipJar"]
+        _ = tipJar.waitForExistence(timeout: 3)
+        let jar = tipJar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        Thread.sleep(forTimeInterval: 1.2)   // let the change land
+        // A coin from the change goes in.
+        if let coin = clearPoint(for: ["$2 coin"]) ?? clearPoint(for: coins) {
+            drop(coin, on: jar)
+        }
+        Thread.sleep(forTimeInterval: 1.4)
         mark("end")
+        if app.staticTexts["receiptDetail"].label.hasSuffix("tip") { mark("ok") }
     }
 
     // MARK: 6. Switch accounts
